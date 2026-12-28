@@ -1,44 +1,52 @@
-/**
- * Допустимые нагрузки на ось (тонн) по ПП РФ № 2200, приложение № 3,
- * для автомобильных дорог с нормативной нагрузкой 11,5 т/ось.
- * Значения приведены для типовых конфигураций; для 6 и 10 т/ось — см. таблицу.
- */
-export const LIMITS = {
-  /** Одиночная ось, свыше 2,5 м до соседней */
-  singleAxle: 11.5,
-  /** Группа сдвоенных осей, расстояние между осями до 1,3 м (включительно) */
-  tandemClose: 16,
-  /** Группа сдвоенных осей, расстояние от 1,3 до 1,8 м */
-  tandemMedium: 18,
-  /** Группа строенных осей, расстояние до 1,3 м */
-  tridemClose: 21,
-  /** Группа строенных осей, расстояние от 1,3 до 1,8 м */
-  tridemMedium: 24,
-  /** Полная масса 5-осного автопоезда (тягач 2 оси + полуприцеп 3 оси) */
-  totalMass5: 40,
-  /** Полная масса 6-осного автопоезда */
-  totalMass6: 44,
-} as const;
+import type { RoadType, TireType } from './types';
 
-/**
- * Упрощённый селектор лимита для оси/группы.
- * В реальном приложении нужно определять тип группы по количеству осей
- * и расстоянию между ними (см. UI-форму).
- */
-export function getAxleLimit(
-  type: 'single' | 'tandem' | 'tridem',
-  spacing?: number,
-  roadClass: 6 | 10 | 11.5 = 11.5
-): number {
-  // Для дорог 6 и 10 т/ось значения ниже; здесь приведён пример для 11,5.
-  if (roadClass !== 11.5) {
-    // TODO: добавить полные таблицы для 6 и 10 т/ось
-    console.warn('Лимиты для дорог 6/10 т/ось не реализованы, используется 11,5');
+type Pair = [number, number];
+type Bucket = '<1' | '1-1.3' | '1.3-1.8' | '1.8-2.5';
+
+const AXLE_LEGAL: Record<RoadType, {
+  single: Pair;
+  tandem: Record<Bucket, Pair>;
+  triple: Record<Bucket, Pair>;
+  quad: Record<Bucket, Pair>;
+}> = {
+  '6': {
+    single: [5.5, 6],
+    tandem: { '<1': [8, 9], '1-1.3': [9, 10], '1.3-1.8': [10, 11], '1.8-2.5': [11, 12] },
+    triple: { '<1': [11, 12], '1-1.3': [12, 13], '1.3-1.8': [13.5, 15], '1.8-2.5': [15, 16] },
+    quad: { '<1': [12, 13], '1-1.3': [14.5, 15.5], '1.3-1.8': [17, 18], '1.8-2.5': [18, 19] }
+  },
+  '10': {
+    single: [9, 10],
+    tandem: { '<1': [10, 11], '1-1.3': [13, 14], '1.3-1.8': [15, 16], '1.8-2.5': [17, 18] },
+    triple: { '<1': [15, 16.5], '1-1.3': [18, 19.5], '1.3-1.8': [21, 22.5], '1.8-2.5': [22, 23] },
+    quad: { '<1': [18, 20], '1-1.3': [22, 23.5], '1.3-1.8': [25, 26.5], '1.8-2.5': [27, 28.5] }
+  },
+  '11.5': {
+    single: [10.5, 11.5],
+    tandem: { '<1': [11.5, 12.5], '1-1.3': [14, 16], '1.3-1.8': [17, 18], '1.8-2.5': [18, 20] },
+    triple: { '<1': [17, 18], '1-1.3': [20, 21], '1.3-1.8': [23.5, 24], '1.8-2.5': [25, 26] },
+    quad: { '<1': [20, 21.5], '1-1.3': [24, 25.5], '1.3-1.8': [27.5, 29], '1.8-2.5': [30, 31.5] }
   }
-  if (type === 'single') return LIMITS.singleAxle;
-  if (type === 'tandem') {
-    return (spacing ?? 1.0) <= 1.3 ? LIMITS.tandemClose : LIMITS.tandemMedium;
-  }
-  // tridem
-  return (spacing ?? 1.0) <= 1.3 ? LIMITS.tridemClose : LIMITS.tridemMedium;
+};
+
+export function getSpacingBucket(s: number): Bucket | null {
+  if (s < 1.0) return '<1';
+  if (s < 1.3) return '1-1.3';
+  if (s < 1.8) return '1.3-1.8';
+  if (s < 2.5) return '1.8-2.5';
+  return null;
 }
+
+export function getSingleAxleLegalLimit(roadType: RoadType, tires: TireType): number {
+  const road = AXLE_LEGAL[roadType];
+  return road.single[tires === 'dual' ? 1 : 0];
+}
+
+export function getGroupLegalLimit(
+  roadType: RoadType,
+  groupSize: number,
+  avgSpacing: number | null,
+  effectiveTires: TireType
+): number {
+  const road = AXLE_LEGAL[roadType];
+  const
