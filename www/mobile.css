@@ -1,1 +1,152 @@
+/* ============ Мобильные правки ============ */
 
+/* Безопасные зоны (чёлка, жесты) */
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  -webkit-tap-highlight-color: transparent;
+}
+header {
+  padding-top: calc(12px + env(safe-area-inset-top));
+}
+main {
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+
+/* Плавный скролл схем */
+.schema-wrap {
+  -webkit-overflow-scrolling: touch;
+}
+.schema-wrap svg {
+  touch-action: pan-x pan-y;
+}
+
+/* Планшеты и телефоны */
+@media (max-width: 720px) {
+
+  /* Крупные тач-таргеты */
+  .tab {
+    padding: 12px 16px;
+    font-size: 14px;
+    min-height: 44px;
+  }
+  .btn-recalc, .btn-max {
+    width: 100%;
+    padding: 14px;
+    font-size: 15px;
+  }
+  .btn-small {
+    min-height: 40px;
+    padding: 10px 14px;
+  }
+  .btn-add-axle {
+    min-height: 44px;
+    padding: 12px 18px;
+    width: 100%;
+  }
+  .btn-remove-axle {
+    width: 36px !important;
+    height: 36px !important;
+    font-size: 20px !important;
+  }
+
+  /* Inputs 16px чтобы iOS не зумил */
+  .field input,
+  .field select,
+  .axle-row .field input,
+  .axle-row .field select,
+  .profile-row input,
+  .profile-row select {
+    font-size: 16px;
+    min-height: 42px;
+    padding: 8px 10px;
+  }
+
+  /* Строка оси */
+  .axle-row {
+    grid-template-columns: 28px 1fr 1fr 40px;
+    gap: 6px;
+    padding: 8px;
+  }
+
+  /* Таблица результатов → карточки */
+  .results table,
+  .results thead,
+  .results tbody,
+  .results th,
+  .results td,
+  .results tr {
+    display: block;
+  }
+  .results thead { display: none; }
+  .results tr {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    padding: 8px 10px;
+  }
+  .results td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 4px;
+    text-align: right;
+    border: none;
+    border-bottom: 1px dashed #f1f5f9;
+  }
+  .results td:last-child { border-bottom: none; text-align: right; }
+  .results td::before {
+    content: attr(data-label);
+    font-weight: bold;
+    color: #475569;
+    text-align: left;
+    flex-shrink: 0;
+  }
+  .results td:first-child {
+    text-align: left;
+    font-weight: bold;
+    color: #0f172a;
+    display: block;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+  }
+  .results td:first-child::before { content: ''; }
+
+  /* Заголовки и отступы */
+  main { padding: 12px; }
+  h2 { font-size: 17px; }
+  .hint { font-size: 12px; }
+}
+
+/* Очень узкие экраны */
+@media (max-width: 380px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .axle-row {
+    grid-template-columns: 24px 1fr 1fr 36px;
+  }
+}
+
+/* Тёмная тема — опционально */
+@media (prefers-color-scheme: dark) {
+  body { background: #0f172a; color: #e2e8f0; }
+  header { background: #020617; }
+  .tabs { background: #020617; }
+  .tab { color: #94a3b8; }
+  .tab.active { background: #0f172a; color: #e2e8f0; }
+  fieldset { background: #1e293b; border-color: #334155; }
+  legend { color: #cbd5e1; }
+  .field label { color: #94a3b8; }
+  .field input, .field select {
+    background: #0f172a; color: #e2e8f0; border-color: #475569;
+  }
+  .axle-row { background: #0f172a; border-color: #334155; }
+  .schema-wrap { background: #0f172a; border-color: #334155; }
+  .results table { background: #1e293b; }
+  .results td { border-color: #334155; }
+  .results tr { background: #1e293b; border-color: #334155; }
+  .summary { background: #1e293b; border-color: #334155; }
+}
