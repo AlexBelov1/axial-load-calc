@@ -47,3 +47,12 @@ ul.warn {
   background: #7c2d12; color: #fed7aa; border-radius: 8px;
 }
 #history ul { padding-left: 20px; color: var(--muted); font-size: 0.9rem; }
+details { margin: 8px 0; }
+summary { cursor: pointer; color: var(--muted); font-size: 0.95rem; padding: 8px 0; }
+details[open] summary { margin-bottom: 8px; }
+details label { margin-top: 8px; }
+select {
+  padding: 10px 12px; font-size: 1rem;
+  border: 1px solid var(--border); border-radius: 8px;
+  background: var(--card); color: var(--fg);
+}
