@@ -9,7 +9,19 @@
   <title>Расчёт осевых нагрузок</title>
 </head>
 <body>
-  <div id="app"></div>
+  <header>
+    <h1>Расчёт осевых нагрузок</h1>
+  </header>
+  <nav class="tabs">
+    <button class="tab active" data-tab="chassis">Шасси</button>
+    <button class="tab" data-tab="train">Тягач + полуприцеп</button>
+    <button class="tab" data-tab="length">Длина автопоезда</button>
+  </nav>
+  <main>
+    <section id="tab-chassis" class="tab-panel active"></section>
+    <section id="tab-train" class="tab-panel"></section>
+    <section id="tab-length" class="tab-panel"></section>
+  </main>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
