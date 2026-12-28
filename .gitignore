@@ -1,0 +1,14 @@
+node_modules/
+.DS_Store
+*.log
+.env*
+
+# Capacitor build артефакты
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+ios/App/Pods/
+ios/App/build/
+ios/App/DerivedData/
