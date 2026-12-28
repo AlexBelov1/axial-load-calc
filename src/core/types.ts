@@ -1,34 +1,119 @@
-export interface AxialInput {
-  /** Масса тягача (снаряжённая), кг */
-  tractorMass: number;
-  /** Масса полуприцепа с грузом, кг */
-  trailerMass: number;
+export type TireType = 'single' | 'dual';
+export type RoadType = '6' | '10' | '11.5';
+export type CalcMode = 'strict' | 'legal';
 
-  /** ОПЦИОНАЛЬНО: база тягача (от передней оси до седла), м. По умолчанию 3.8 */
-  tractorWheelbase?: number;
-  /** ОПЦИОНАЛЬНО: расстояние от седла до оси тележки полуприцепа, м. По умолчанию 7.5 */
-  trailerLength?: number;
-  /** ОПЦИОНАЛЬНО: смещение центра тяжести полуприцепа от седла к тележке, м.
-   *  Если не задано — считается, что ЦТ ровно посередине (trailerLength / 2). */
-  trailerCgOffset?: number;
-
-  /** ОПЦИОНАЛЬНО: тип дороги. 6 | 10 | 11.5 (тонн на ось). По умолчанию 11.5 */
-  roadClass?: 6 | 10 | 11.5;
+export interface Axle {
+  tires: TireType;
+  /** Расстояние до следующей оси, м. Для последней — 0 */
+  distance: number;
 }
 
-export interface AxialResult {
-  /** Нагрузка на переднюю ось тягача, кг */
-  tractorFront: number;
-  /** Нагрузка на заднюю ось (тележку) тягача, кг */
-  tractorRear: number;
-  /** Нагрузка на оси полуприцепа (суммарно), кг */
-  trailerAxle: number;
-  /** Нагрузка на седло (часть массы полуприцепа, передаваемая тягачу), кг */
-  kingpinLoad: number;
-  /** Полная масса автопоезда, кг */
-  total: number;
-  /** Проходит ли проверка по лимитам */
+export interface AxleGroup {
+  axles: Axle[];
+  size: number;
+  avgSpacing: number | null;
+  effectiveTires: TireType;
+  mixed: boolean;
+}
+
+export interface GroupCalc {
+  group: AxleGroup;
+  legalGroupKg: number;
+  legalSingleKg: number;
+  groupLimitKg: number;
+  groupTotalKg: number;
+  perAxleKg: number;
   ok: boolean;
-  /** Предупреждения (превышения, допущения) */
-  warnings: string[];
+}
+
+export interface ChassisInput {
+  frontOverhang: number;
+  rearOverhang: number;
+  base: number;
+  cargoLength: number;
+  axles: Axle[];
+  roadType: RoadType;
+  kerbMass: number;
+  kerbFront: number;
+  kerbRear: number;
+  gvw: number;
+  frontLimitTech: number;
+  rearLimitTech: number;
+  cargoMass: number;
+  mode: CalcMode;
+}
+
+export interface ChassisResult {
+  input: ChassisInput;
+  frontGroup: GroupCalc;
+  rearGroups: GroupCalc[];
+  validMin: number | null;
+  validMax: number | null;
+  recommendedX: number;
+  totalMass: number;
+  totalOk: boolean;
+  allOk: boolean;
+}
+
+export interface TrainInput {
+  tractorBase: number;
+  fifthWheelOffset: number;
+  trailerBase: number;
+  tractorAxles: Axle[];
+  trailerAxles: Axle[];
+  tractorKerbMass: number;
+  tractorKerbFront: number;
+  tractorKerbDrive: number;
+  tractorGvw: number;
+  tractorFrontLimitTech: number;
+  tractorDriveLimitTech: number;
+  trailerKerbMass: number;
+  trailerKerbKingpin: number;
+  trailerKerbAxles: number;
+  trailerGvw: number;
+  trailerAxleLimitTech: number;
+  cargoMass: number;
+  roadType: RoadType;
+  mode: CalcMode;
+}
+
+export interface TrainResult {
+  input: TrainInput;
+  tractorFrontGroup: GroupCalc;
+  tractorRearGroups: GroupCalc[];
+  trailerGroups: GroupCalc[];
+  kingpinLoad: number;
+  cargoOnKingpin: number;
+  cargoOnTrailerAxles: number;
+  validMin: number | null;
+  validMax: number | null;
+  recommendedA: number;
+  tractorTotalForGvw: number;
+  trailerTotalForGvw: number;
+  tractorGvwOk: boolean;
+  trailerGvwOk: boolean;
+  totalMass: number;
+  allOk: boolean;
+}
+
+export interface LengthInput {
+  frontOverhang: number;
+  tractorBase: number;
+  tractorRearOverhang: number;
+  fifthWheelOffset: number;
+  trailerLength: number;
+  trailerSetback: number;
+  trailerBase: number;
+}
+
+export interface LengthResult {
+  input: LengthInput;
+  trailerRearOverhang: number;
+  totalLength: number;
+  kingpinFromFront: number;
+  trailerEffectiveLength: number;
+  withinLimit: boolean;
+  frontPastTractor: boolean;
+  rearPastTractor: boolean;
+  errors: string[];
 }
