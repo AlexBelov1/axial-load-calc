@@ -49,4 +49,11 @@ export function getGroupLegalLimit(
   effectiveTires: TireType
 ): number {
   const road = AXLE_LEGAL[roadType];
-  const
+  const idx = effectiveTires === 'dual' ? 1 : 0;
+  if (groupSize === 1) return road.single[idx];
+  const bucket = getSpacingBucket(avgSpacing ?? 0);
+  if (!bucket) return road.single[idx] * groupSize;
+  if (groupSize === 2) return road.tandem[bucket][idx];
+  if (groupSize === 3) return road.triple[bucket][idx];
+  return road.quad[bucket][idx];
+}
