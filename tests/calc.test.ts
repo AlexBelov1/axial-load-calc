@@ -7,18 +7,32 @@ describe('calculateAxialLoads', () => {
     expect(r.tractorFront + r.tractorRear + r.trailerAxle).toBeCloseTo(27000, 0);
   });
 
-  it('эталонный кейс: тягач 7 т + полуприцеп 20 т, ЦТ посередине', () => {
+  it('масса полуприцепа делится между седлом и тележкой', () => {
     const r = calculateAxialLoads({
       tractorMass: 7000,
       trailerMass: 20000,
-      tractorWheelbase: 3.8,
       trailerLength: 7.5,
+      trailerCgOffset: 3.75,
     });
-    // Ожидаемые значения (примерные, зависят от принятых допущений):
-    // kingpinLoad ≈ 10 000 кг, trailerAxle ≈ 10 000 кг
-    // tractorFront ≈ (7000*1.9 + 10000*2.85)/3.8 ≈ 10 000 кг
-    // tractorRear ≈ 7 000 + 10 000 - 10 000 = 7 000 кг
-    expect(r.kingpinLoad).toBeCloseTo(10000, -1);
-    expect(r.trailerAxle).toBeCloseTo(10000, -1);
+    // ЦТ посередине → половина на седло, половина на тележку
+    expect(r.kingpinLoad).toBeCloseTo(10000, 0);
+    expect(r.trailerAxle).toBeCloseTo(10000, 0);
+  });
+
+  it('ЦТ смещён к тележке → больше нагрузки на оси полуприцепа', () => {
+    const r = calculateAxialLoads({
+      tractorMass: 7000,
+      trailerMass: 20000,
+      trailerLength: 7.5,
+      trailerCgOffset: 6.0, // ближе к тележке
+    });
+    expect(r.trailerAxle).toBeGreaterThan(10000);
+    expect(r.kingpinLoad).toBeLessThan(10000);
+  });
+
+  it('перегрузка полной массы даёт предупреждение', () => {
+    const r = calculateAxialLoads({ tractorMass: 10000, trailerMass: 40000 });
+    expect(r.ok).toBe(false);
+    expect(r.warnings.some(w => w.includes('Полная масса'))).toBe(true);
   });
 });
