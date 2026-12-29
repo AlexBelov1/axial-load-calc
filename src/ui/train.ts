@@ -2,6 +2,7 @@ import { calcTrain } from '../core/calc-train';
 import { renderAxleList } from './axle-list';
 import { renderTrainForm, readTrainInput } from './forms/train';
 import { renderTrainResults } from './results/train';
+import { createTrainSvg, updateTrainSvg } from './svg/train';
 import { markStale, clearStale } from './stale';
 import { axleState } from './state';
 
@@ -12,6 +13,7 @@ export function mountTrainTab(): void {
   panel.innerHTML = `
     <h2>Тягач + полуприцеп</h2>
     <p class="hint">Оси добавляются и удаляются кнопками. Группы сближенных осей определяются по расстоянию ≤ 2,5 м.</p>
+    <div class="schema-wrap" id="train-svg-wrap">${createTrainSvg()}</div>
     <div id="train-form-container"></div>
     <div class="actions">
       <button type="button" class="btn-recalc" data-form="train">Пересчитать</button>
@@ -25,19 +27,52 @@ export function mountTrainTab(): void {
 
   const resultsEl = document.getElementById('results-form-train')!;
 
-  const recalc = (): void => {
+  const refreshSvg = (): void => {
     const input = readTrainInput();
-    const result = calcTrain(input);
-    renderTrainResults(resultsEl, result);
+    const tlen = input.trailerBase + input.trailerAxleLimitTech > 0
+      ? (document.querySelector<HTMLInputElement>('#form-train [name="trailer_length"]')?.value || '13.6')
+      : '13.6';
+    const trRear = document.querySelector<HTMLInputElement>('#form-train [name="trailer_rear_overhang"]')?.value || '3.5';
+    updateTrainSvg({
+      tractorFrontOverhang: input.tractorBase > 0
+        ? parseFloat((document.querySelector<HTMLInputElement>('#form-train [name="tractor_front_overhang"]')?.value || '1.4'))
+        : 1.4,
+      tractorBase: input.tractorBase,
+      tractorRearOverhang: parseFloat((document.querySelector<HTMLInputElement>('#form-train [name="tractor_rear_overhang"]')?.value || '1.5')),
+      fifthWheelOffset: input.fifthWheelOffset,
+      trailerBase: input.trailerBase,
+      trailerRearOverhang: parseFloat(trRear),
+      trailerLength: parseFloat(tlen),
+      tractorAxles: axleState.tractor,
+      trailerAxles: axleState.trailer,
+    });
+  };
+
+  const recalc = (): void => {
+    refreshSvg();
+    renderTrainResults(resultsEl, calcTrain(readTrainInput()));
     clearStale('form-train');
   };
 
-  renderAxleList('tractor', () => markStale('form-train'));
-  renderAxleList('trailer', () => markStale('form-train'));
+  const onAxleChange = (): void => {
+    refreshSvg();
+    markStale('form-train');
+  };
+
+  renderAxleList('tractor', onAxleChange);
+  renderAxleList('trailer', onAxleChange);
+  refreshSvg();
 
   formContainer.addEventListener('input', e => {
     const t = e.target as HTMLElement;
     if (t.matches('[data-axle-field]')) return;
+    const name = (t as HTMLInputElement).name;
+    if ([
+      'tractor_front_overhang', 'tractor_base', 'tractor_rear_overhang',
+      'fifth_wheel_offset', 'trailer_base', 'trailer_rear_overhang', 'trailer_length',
+    ].includes(name)) {
+      refreshSvg();
+    }
     markStale('form-train');
   });
 
@@ -55,18 +90,4 @@ export function mountTrainTab(): void {
     const t = e.target as HTMLElement;
     if (t.matches('[data-add-axle="tractor"]')) {
       axleState.tractor.push({ tires: 'dual', distance: 0 });
-      renderAxleList('tractor', () => markStale('form-train'));
-      markStale('form-train');
-    }
-    if (t.matches('[data-add-axle="trailer"]')) {
-      axleState.trailer.push({ tires: 'single', distance: 0 });
-      renderAxleList('trailer', () => markStale('form-train'));
-      markStale('form-train');
-    }
-  });
-
-  panel.querySelector<HTMLButtonElement>('.btn-recalc')
-    ?.addEventListener('click', recalc);
-
-  recalc();
-}
+      renderAxleList('
