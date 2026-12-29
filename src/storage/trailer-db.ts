@@ -54,7 +54,7 @@ function applyTrailerFields(fields: Record<string, string>): void {
 export function handleTrailerDbAction(
   action: string,
   fileInputEl: HTMLInputElement | null,
-  onApplied: () => void
+  _onApplied: () => void
 ): void {
   const nameInput = document.querySelector<HTMLInputElement>('#form-length [name="lt_trailer_save_name"]');
   const select = document.querySelector<HTMLSelectElement>('#form-length [name="lt_trailer_list"]');
