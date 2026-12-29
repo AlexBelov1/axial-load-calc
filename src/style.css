@@ -362,3 +362,68 @@ legend {
 .callout-badge circle { transition: fill 0.15s; }
 .callout-badge:hover circle { fill: var(--accent-hover); }
 .callout-badge.active circle { fill: #f59e0b; }
+.db-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.db-row select,
+.db-row input[type="text"] {
+  flex: 1;
+  min-width: 150px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  background: var(--bg-elev);
+  color: var(--fg);
+}
+
+.btn-small {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  padding: 8px 14px;
+  font-size: 13px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+
+.btn-small:hover { background: rgba(56, 189, 248, 0.1); }
+
+.btn-small.btn-danger { color: var(--danger-fg); border-color: var(--danger-fg); }
+.btn-small.btn-danger:hover { background: rgba(254, 202, 202, 0.1); }
+
+.btn-max {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  padding: 12px 20px;
+  font-size: 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+
+.btn-max:hover { background: rgba(56, 189, 248, 0.1); }
+
+.btn-export {
+  background: transparent;
+  color: var(--fg-muted);
+  border: 1px solid var(--border);
+  padding: 12px 20px;
+  font-size: 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+
+.btn-export:hover { background: var(--border); color: var(--fg); }
