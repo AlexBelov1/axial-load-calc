@@ -10,6 +10,9 @@ import {
   refreshVehicleList, handleDbAction, applySelectedVehicle, handleCsvUpload
 } from '../storage/vehicle-db';
 import { downloadJSON } from '../storage/csv';
+import {
+  captureDefaults, saveFormStateDebounced, restoreFormState, resetFormState
+} from '../storage/form-state';
 
 export function mountTrainTab(): void {
   const panel = document.getElementById('tab-train');
@@ -24,6 +27,7 @@ export function mountTrainTab(): void {
       <button type="button" class="btn-recalc" data-form="train">Пересчитать</button>
       <button type="button" class="btn-max" data-action="max-cargo">Максимальный груз</button>
       <button type="button" class="btn-export" data-action="export">Скачать JSON</button>
+      <button type="button" class="btn-reset" data-action="reset">Сбросить</button>
       <span class="stale-hint" id="stale-hint-form-train">Данные изменились — нажмите «Пересчитать»</span>
     </div>
     <div id="results-form-train" class="results"></div>
@@ -31,6 +35,8 @@ export function mountTrainTab(): void {
 
   const formContainer = document.getElementById('train-form-container')!;
   renderTrainForm(formContainer);
+  captureDefaults('train', 'form-train');
+  restoreFormState('train', 'form-train');
 
   const resultsEl = document.getElementById('results-form-train')!;
 
@@ -63,6 +69,7 @@ export function mountTrainTab(): void {
   const onAxleChange = (): void => {
     refreshSvg();
     markStale('form-train');
+    saveFormStateDebounced('train', 'form-train');
   };
 
   renderAxleList('tractor', onAxleChange);
@@ -81,6 +88,7 @@ export function mountTrainTab(): void {
       refreshSvg();
     }
     markStale('form-train');
+    saveFormStateDebounced('train', 'form-train');
   });
 
   formContainer.addEventListener('change', e => {
@@ -88,6 +96,7 @@ export function mountTrainTab(): void {
     if (t.matches('[data-axle-field]')) return;
     if ((t as HTMLInputElement).name === 'calc_mode') {
       recalc();
+      saveFormStateDebounced('train', 'form-train');
       return;
     }
     if ((t as HTMLSelectElement).name === 'vehicle_list') {
@@ -96,10 +105,12 @@ export function mountTrainTab(): void {
         renderAxleList('trailer', onAxleChange);
         refreshSvg();
         recalc();
+        saveFormStateDebounced('train', 'form-train');
       });
       return;
     }
     markStale('form-train');
+    saveFormStateDebounced('train', 'form-train');
   });
 
   formContainer.addEventListener('click', e => {
@@ -109,12 +120,14 @@ export function mountTrainTab(): void {
       renderAxleList('tractor', onAxleChange);
       refreshSvg();
       markStale('form-train');
+      saveFormStateDebounced('train', 'form-train');
     }
     if (t.matches('[data-add-axle="trailer"]')) {
       axleState.trailer.push({ tires: 'single', distance: 0 });
       renderAxleList('trailer', onAxleChange);
       refreshSvg();
       markStale('form-train');
+      saveFormStateDebounced('train', 'form-train');
     }
     const dbBtn = t.closest<HTMLElement>('[data-db-action]');
     if (dbBtn) {
@@ -144,17 +157,27 @@ export function mountTrainTab(): void {
       return;
     }
     const actionBtn = target.closest<HTMLElement>('[data-action]');
-    if (actionBtn?.dataset.action === 'max-cargo') {
+    if (!actionBtn) return;
+    if (actionBtn.dataset.action === 'max-cargo') {
       const input = readTrainInput();
       const maxP = computeMaxCargoTrain(input);
       const field = document.querySelector<HTMLInputElement>('#form-train [name="cargo_mass"]');
       if (field) field.value = String(maxP);
+      saveFormStateDebounced('train', 'form-train');
       recalc();
     }
-    if (actionBtn?.dataset.action === 'export') {
+    if (actionBtn.dataset.action === 'export') {
       const input = readTrainInput();
       const result = calcTrain(input);
       downloadJSON('train-result.json', { input, result, at: new Date().toISOString() });
+    }
+    if (actionBtn.dataset.action === 'reset') {
+      if (!confirm('Сбросить все значения к дефолтным?')) return;
+      resetFormState('train', 'form-train');
+      renderAxleList('tractor', onAxleChange);
+      renderAxleList('trailer', onAxleChange);
+      refreshSvg();
+      recalc();
     }
   });
 
