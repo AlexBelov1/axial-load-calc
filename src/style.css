@@ -521,3 +521,80 @@ header {
     font-size: 11px;
   }
 }
+/* ===== Зум SVG-схем ===== */
+.schema-wrap {
+  padding: 0;
+  overflow: hidden;
+}
+
+.schema-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elev);
+}
+
+.zoom-btn {
+  background: transparent;
+  color: var(--fg-muted);
+  border: 1px solid var(--border);
+  min-width: 32px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.zoom-btn:hover {
+  background: var(--border);
+  color: var(--fg);
+}
+
+.zoom-btn:active {
+  transform: scale(0.94);
+}
+
+.zoom-value {
+  min-width: 44px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.schema-scroll {
+  overflow: auto;
+  max-height: 75vh;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+}
+
+.schema-scroll svg {
+  display: block;
+  margin: 0 auto;
+  height: auto;
+  transition: width 0.15s ease-out;
+}
+
+@media (max-width: 480px) {
+  .zoom-btn {
+    min-width: 28px;
+    height: 26px;
+    font-size: 13px;
+    padding: 0 6px;
+  }
+  .zoom-value {
+    min-width: 38px;
+    font-size: 11px;
+  }
+  .schema-toolbar {
+    padding: 4px 8px;
+  }
+}
