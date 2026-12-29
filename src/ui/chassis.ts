@@ -13,6 +13,7 @@ import { downloadJSON } from '../storage/csv';
 import {
   captureDefaults, saveFormStateDebounced, restoreFormState, resetFormState
 } from '../storage/form-state';
+import { initSvgZoom } from './svg-zoom';
 
 export function mountChassisTab(): void {
   const panel = document.getElementById('tab-chassis');
@@ -21,7 +22,15 @@ export function mountChassisTab(): void {
   panel.innerHTML = `
     <h2>Шасси (одиночное ТС)</h2>
     <p class="hint">Оси добавляются и удаляются кнопками. Группы сближенных осей определяются по расстоянию ≤ 2,5 м.</p>
-    <div class="schema-wrap" id="chassis-svg-wrap">${createChassisSvg()}</div>
+    <div class="schema-wrap" id="chassis-svg-wrap">
+  <div class="schema-toolbar">
+    <button type="button" class="zoom-btn" data-zoom="out" aria-label="Уменьшить схему">−</button>
+    <span class="zoom-value">100%</span>
+    <button type="button" class="zoom-btn" data-zoom="in" aria-label="Увеличить схему">+</button>
+    <button type="button" class="zoom-btn" data-zoom="reset" aria-label="Сбросить масштаб" title="Сброс">⟲</button>
+  </div>
+  <div class="schema-scroll">${createChassisSvg()}</div>
+</div>
     <div id="chassis-form-container"></div>
     <div class="actions">
       <button type="button" class="btn-recalc" data-form="chassis">Пересчитать</button>
@@ -64,8 +73,11 @@ export function mountChassisTab(): void {
   };
 
   renderAxleList('chassis', onAxleChange);
-  refreshVehicleList('form-chassis');
-  refreshSvg();
+refreshVehicleList('form-chassis');
+refreshSvg();
+
+const svgWrap = document.getElementById('chassis-svg-wrap');
+if (svgWrap) initSvgZoom(svgWrap, { tabKey: 'chassis' });
 
   formContainer.addEventListener('input', e => {
     const t = e.target as HTMLElement;
