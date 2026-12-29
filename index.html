@@ -10,8 +10,14 @@
 </head>
 <body>
   <header>
-    <h1>Расчёт осевых нагрузок</h1>
-  </header>
+  <h1>Расчёт осевых нагрузок</h1>
+  <div class="scale-controls" role="group" aria-label="Масштаб интерфейса">
+    <button type="button" class="scale-btn" data-scale="dec" aria-label="Уменьшить">A−</button>
+    <span class="scale-value" id="scale-value">100%</span>
+    <button type="button" class="scale-btn" data-scale="inc" aria-label="Увеличить">A+</button>
+    <button type="button" class="scale-btn" data-scale="reset" aria-label="Сбросить масштаб" title="Сброс">↺</button>
+  </div>
+</header>
   <nav class="tabs">
     <button class="tab active" data-tab="chassis">Шасси</button>
     <button class="tab" data-tab="train">Тягач + полуприцеп</button>
