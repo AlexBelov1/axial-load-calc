@@ -1,3 +1,4 @@
+import { initSvgZoom } from './svg-zoom';
 import { calcTrain } from '../core/calc-train';
 import { computeMaxCargoTrain } from '../core/max-cargo';
 import { renderAxleList } from './axle-list';
@@ -81,9 +82,12 @@ export function mountTrainTab(): void {
   };
 
   renderAxleList('tractor', onAxleChange);
-  renderAxleList('trailer', onAxleChange);
-  refreshVehicleList('form-train');
-  refreshSvg();
+renderAxleList('trailer', onAxleChange);
+refreshVehicleList('form-train');
+refreshSvg();
+
+const svgWrap = document.getElementById('train-svg-wrap');
+if (svgWrap) initSvgZoom(svgWrap, { tabKey: 'train' });
 
   formContainer.addEventListener('input', e => {
     const t = e.target as HTMLElement;
