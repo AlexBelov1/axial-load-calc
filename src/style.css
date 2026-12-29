@@ -358,3 +358,7 @@ legend {
   background: var(--bg);
   color: var(--fg-muted);
 }
+.callout-badge { cursor: pointer; }
+.callout-badge circle { transition: fill 0.15s; }
+.callout-badge:hover circle { fill: var(--accent-hover); }
+.callout-badge.active circle { fill: #f59e0b; }
