@@ -90,4 +90,46 @@ export function mountTrainTab(): void {
     const t = e.target as HTMLElement;
     if (t.matches('[data-add-axle="tractor"]')) {
       axleState.tractor.push({ tires: 'dual', distance: 0 });
-      renderAxleList('
+      renderAxleList('tractor', onAxleChange);
+      refreshSvg();
+      markStale('form-train');
+    }
+    if (t.matches('[data-add-axle="trailer"]')) {
+      axleState.trailer.push({ tires: 'single', distance: 0 });
+      renderAxleList('trailer', onAxleChange);
+      refreshSvg();
+      markStale('form-train');
+    }
+  });
+
+  panel.addEventListener('click', e => {
+    const target = e.target as Element;
+    const badge = target.closest('.callout-badge') as Element | null;
+    if (!badge) return;
+    const field = badge.getAttribute('data-field');
+    if (!field) return;
+    const input = panel.querySelector<HTMLInputElement>(`[name="${field}"]`);
+    if (input) {
+      input.focus();
+      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+
+  formContainer.addEventListener('focusin', e => {
+    const t = e.target as HTMLInputElement;
+    if (!t.name) return;
+    const badge = panel.querySelector(`.callout-badge[data-field="${t.name}"]`);
+    if (badge) badge.classList.add('active');
+  });
+  formContainer.addEventListener('focusout', e => {
+    const t = e.target as HTMLInputElement;
+    if (!t.name) return;
+    const badge = panel.querySelector(`.callout-badge[data-field="${t.name}"]`);
+    if (badge) badge.classList.remove('active');
+  });
+
+  panel.querySelector<HTMLButtonElement>('.btn-recalc')
+    ?.addEventListener('click', recalc);
+
+  recalc();
+}
