@@ -94,7 +94,7 @@ export function handleDbAction(
   formId: VehicleFormId,
   action: string,
   fileInputEl: HTMLInputElement | null,
-  onApplied: () => void
+  _onApplied: () => void
 ): void {
   const nameInput = document.querySelector<HTMLInputElement>(`#${formId} [name="vehicle_save_name"]`);
   const select = document.querySelector<HTMLSelectElement>(`#${formId} [name="vehicle_list"]`);
