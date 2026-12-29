@@ -1,10 +1,15 @@
 import { calcTrain } from '../core/calc-train';
+import { computeMaxCargoTrain } from '../core/max-cargo';
 import { renderAxleList } from './axle-list';
 import { renderTrainForm, readTrainInput } from './forms/train';
 import { renderTrainResults } from './results/train';
 import { createTrainSvg, updateTrainSvg } from './svg/train';
 import { markStale, clearStale } from './stale';
 import { axleState } from './state';
+import {
+  refreshVehicleList, handleDbAction, applySelectedVehicle, handleCsvUpload
+} from '../storage/vehicle-db';
+import { downloadJSON } from '../storage/csv';
 
 export function mountTrainTab(): void {
   const panel = document.getElementById('tab-train');
@@ -17,6 +22,8 @@ export function mountTrainTab(): void {
     <div id="train-form-container"></div>
     <div class="actions">
       <button type="button" class="btn-recalc" data-form="train">Пересчитать</button>
+      <button type="button" class="btn-max" data-action="max-cargo">Максимальный груз</button>
+      <button type="button" class="btn-export" data-action="export">Скачать JSON</button>
       <span class="stale-hint" id="stale-hint-form-train">Данные изменились — нажмите «Пересчитать»</span>
     </div>
     <div id="results-form-train" class="results"></div>
@@ -29,20 +36,19 @@ export function mountTrainTab(): void {
 
   const refreshSvg = (): void => {
     const input = readTrainInput();
-    const tlen = input.trailerBase + input.trailerAxleLimitTech > 0
-      ? (document.querySelector<HTMLInputElement>('#form-train [name="trailer_length"]')?.value || '13.6')
-      : '13.6';
-    const trRear = document.querySelector<HTMLInputElement>('#form-train [name="trailer_rear_overhang"]')?.value || '3.5';
+    const domValue = (name: string, def: string): number => {
+      const el = document.querySelector<HTMLInputElement>(`#form-train [name="${name}"]`);
+      const v = el ? parseFloat(el.value) : NaN;
+      return isFinite(v) ? v : parseFloat(def);
+    };
     updateTrainSvg({
-      tractorFrontOverhang: input.tractorBase > 0
-        ? parseFloat((document.querySelector<HTMLInputElement>('#form-train [name="tractor_front_overhang"]')?.value || '1.4'))
-        : 1.4,
+      tractorFrontOverhang: domValue('tractor_front_overhang', '1.4'),
       tractorBase: input.tractorBase,
-      tractorRearOverhang: parseFloat((document.querySelector<HTMLInputElement>('#form-train [name="tractor_rear_overhang"]')?.value || '1.5')),
+      tractorRearOverhang: domValue('tractor_rear_overhang', '1.5'),
       fifthWheelOffset: input.fifthWheelOffset,
       trailerBase: input.trailerBase,
-      trailerRearOverhang: parseFloat(trRear),
-      trailerLength: parseFloat(tlen),
+      trailerRearOverhang: domValue('trailer_rear_overhang', '3.5'),
+      trailerLength: domValue('trailer_length', '13.6'),
       tractorAxles: axleState.tractor,
       trailerAxles: axleState.trailer,
     });
@@ -61,6 +67,7 @@ export function mountTrainTab(): void {
 
   renderAxleList('tractor', onAxleChange);
   renderAxleList('trailer', onAxleChange);
+  refreshVehicleList('form-train');
   refreshSvg();
 
   formContainer.addEventListener('input', e => {
@@ -83,6 +90,15 @@ export function mountTrainTab(): void {
       recalc();
       return;
     }
+    if ((t as HTMLSelectElement).name === 'vehicle_list') {
+      applySelectedVehicle('form-train', () => {
+        renderAxleList('tractor', onAxleChange);
+        renderAxleList('trailer', onAxleChange);
+        refreshSvg();
+        recalc();
+      });
+      return;
+    }
     markStale('form-train');
   });
 
@@ -100,18 +116,45 @@ export function mountTrainTab(): void {
       refreshSvg();
       markStale('form-train');
     }
+    const dbBtn = t.closest<HTMLElement>('[data-db-action]');
+    if (dbBtn) {
+      const action = dbBtn.dataset.dbAction!;
+      const fileInput = formContainer.querySelector<HTMLInputElement>('[data-db-file]');
+      handleDbAction('form-train', action, fileInput, recalc);
+    }
+  });
+
+  formContainer.addEventListener('change', async e => {
+    const t = e.target as HTMLInputElement;
+    if (t.matches('[data-db-file]') && t.files?.length) {
+      await handleCsvUpload('form-train', t.files[0]);
+      t.value = '';
+    }
   });
 
   panel.addEventListener('click', e => {
     const target = e.target as Element;
     const badge = target.closest('.callout-badge') as Element | null;
-    if (!badge) return;
-    const field = badge.getAttribute('data-field');
-    if (!field) return;
-    const input = panel.querySelector<HTMLInputElement>(`[name="${field}"]`);
-    if (input) {
-      input.focus();
-      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (badge) {
+      const field = badge.getAttribute('data-field');
+      if (field) {
+        const input = panel.querySelector<HTMLInputElement>(`[name="${field}"]`);
+        if (input) { input.focus(); input.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      }
+      return;
+    }
+    const actionBtn = target.closest<HTMLElement>('[data-action]');
+    if (actionBtn?.dataset.action === 'max-cargo') {
+      const input = readTrainInput();
+      const maxP = computeMaxCargoTrain(input);
+      const field = document.querySelector<HTMLInputElement>('#form-train [name="cargo_mass"]');
+      if (field) field.value = String(maxP);
+      recalc();
+    }
+    if (actionBtn?.dataset.action === 'export') {
+      const input = readTrainInput();
+      const result = calcTrain(input);
+      downloadJSON('train-result.json', { input, result, at: new Date().toISOString() });
     }
   });
 
