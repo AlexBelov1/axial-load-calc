@@ -5,6 +5,36 @@ export function renderTrainForm(container: HTMLElement): void {
   container.innerHTML = `
     <form id="form-train" onsubmit="return false">
       <fieldset>
+        <legend>База автомобилей</legend>
+        <div class="form-grid">
+          <div class="field" style="grid-column: 1 / -1;">
+            <label>Выбрать из базы</label>
+            <div class="db-row">
+              <select name="vehicle_list">
+                <option value="__custom__">— Ввести свои параметры —</option>
+              </select>
+              <button type="button" class="btn-small btn-danger" data-db-action="delete">Удалить</button>
+            </div>
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label>Сохранить текущие параметры</label>
+            <div class="db-row">
+              <input type="text" name="vehicle_save_name" placeholder="Например: КамАЗ-5490 + п/п">
+              <button type="button" class="btn-small" data-db-action="save">Сохранить</button>
+            </div>
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label>CSV-обмен</label>
+            <div class="db-row">
+              <button type="button" class="btn-small" data-db-action="download">Скачать шаблон CSV</button>
+              <button type="button" class="btn-small" data-db-action="upload">Загрузить CSV</button>
+              <input type="file" accept=".csv,text/csv" data-db-file style="display:none">
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
         <legend>Тягач — геометрия</legend>
         <div class="form-grid">
           <div class="field">
