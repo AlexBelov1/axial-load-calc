@@ -332,3 +332,29 @@ legend {
   .results table { font-size: 12px; }
   .results th, .results td { padding: 8px 6px; }
 }
+.schema-wrap {
+  margin: 0 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg-elev);
+}
+
+.schema-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.unit {
+  font-size: 11px;
+  color: var(--fg-muted);
+  margin-top: 2px;
+}
+
+.field input[readonly],
+.field input:disabled {
+  background: var(--bg);
+  color: var(--fg-muted);
+}
