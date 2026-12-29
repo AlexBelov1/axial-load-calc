@@ -1,10 +1,15 @@
 import { calcChassis } from '../core/calc-chassis';
+import { computeMaxCargoChassis } from '../core/max-cargo';
 import { renderAxleList } from './axle-list';
 import { renderChassisForm, readChassisInput } from './forms/chassis';
 import { renderChassisResults } from './results/chassis';
 import { createChassisSvg, updateChassisSvg } from './svg/chassis';
 import { markStale, clearStale } from './stale';
 import { axleState } from './state';
+import {
+  refreshVehicleList, handleDbAction, applySelectedVehicle, handleCsvUpload
+} from '../storage/vehicle-db';
+import { downloadJSON } from '../storage/csv';
 
 export function mountChassisTab(): void {
   const panel = document.getElementById('tab-chassis');
@@ -17,6 +22,8 @@ export function mountChassisTab(): void {
     <div id="chassis-form-container"></div>
     <div class="actions">
       <button type="button" class="btn-recalc" data-form="chassis">Пересчитать</button>
+      <button type="button" class="btn-max" data-action="max-cargo">Максимальный груз</button>
+      <button type="button" class="btn-export" data-action="export">Скачать JSON</button>
       <span class="stale-hint" id="stale-hint-form-chassis">Данные изменились — нажмите «Пересчитать»</span>
     </div>
     <div id="results-form-chassis" class="results"></div>
@@ -50,6 +57,7 @@ export function mountChassisTab(): void {
   };
 
   renderAxleList('chassis', onAxleChange);
+  refreshVehicleList('form-chassis');
   refreshSvg();
 
   formContainer.addEventListener('input', e => {
@@ -69,6 +77,14 @@ export function mountChassisTab(): void {
       recalc();
       return;
     }
+    if ((t as HTMLSelectElement).name === 'vehicle_list') {
+      applySelectedVehicle('form-chassis', () => {
+        renderAxleList('chassis', onAxleChange);
+        refreshSvg();
+        recalc();
+      });
+      return;
+    }
     markStale('form-chassis');
   });
 
@@ -80,23 +96,48 @@ export function mountChassisTab(): void {
       refreshSvg();
       markStale('form-chassis');
     }
-  });
-
-  // Клик по бейджу на SVG → фокус на поле
-  panel.addEventListener('click', e => {
-    const target = e.target as Element;
-    const badge = target.closest('.callout-badge') as Element | null;
-    if (!badge) return;
-    const field = badge.getAttribute('data-field');
-    if (!field) return;
-    const input = panel.querySelector<HTMLInputElement>(`[name="${field}"]`);
-    if (input) {
-      input.focus();
-      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const dbBtn = t.closest<HTMLElement>('[data-db-action]');
+    if (dbBtn) {
+      const action = dbBtn.dataset.dbAction!;
+      const fileInput = formContainer.querySelector<HTMLInputElement>('[data-db-file]');
+      handleDbAction('form-chassis', action, fileInput, recalc);
     }
   });
 
-  // Подсветка бейджа при фокусе на поле
+  formContainer.addEventListener('change', async e => {
+    const t = e.target as HTMLInputElement;
+    if (t.matches('[data-db-file]') && t.files?.length) {
+      await handleCsvUpload('form-chassis', t.files[0]);
+      t.value = '';
+    }
+  });
+
+  panel.addEventListener('click', e => {
+    const target = e.target as Element;
+    const badge = target.closest('.callout-badge') as Element | null;
+    if (badge) {
+      const field = badge.getAttribute('data-field');
+      if (field) {
+        const input = panel.querySelector<HTMLInputElement>(`[name="${field}"]`);
+        if (input) { input.focus(); input.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      }
+      return;
+    }
+    const actionBtn = target.closest<HTMLElement>('[data-action]');
+    if (actionBtn?.dataset.action === 'max-cargo') {
+      const input = readChassisInput();
+      const maxP = computeMaxCargoChassis(input);
+      const field = document.querySelector<HTMLInputElement>('#form-chassis [name="cargo_mass"]');
+      if (field) field.value = String(maxP);
+      recalc();
+    }
+    if (actionBtn?.dataset.action === 'export') {
+      const input = readChassisInput();
+      const result = calcChassis(input);
+      downloadJSON('chassis-result.json', { input, result, at: new Date().toISOString() });
+    }
+  });
+
   formContainer.addEventListener('focusin', e => {
     const t = e.target as HTMLInputElement;
     if (!t.name) return;
