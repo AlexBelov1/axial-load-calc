@@ -49,6 +49,36 @@ export function renderLengthForm(container: HTMLElement): void {
           </div>
         </div>
       </fieldset>
+
+      <fieldset>
+        <legend>База полуприцепов</legend>
+        <div class="form-grid">
+          <div class="field" style="grid-column: 1 / -1;">
+            <label>Выбрать из базы</label>
+            <div class="db-row">
+              <select name="lt_trailer_list">
+                <option value="__custom__">— Ввести свои параметры —</option>
+              </select>
+              <button type="button" class="btn-small btn-danger" data-lt-db-action="delete">Удалить</button>
+            </div>
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label>Сохранить текущий полуприцеп</label>
+            <div class="db-row">
+              <input type="text" name="lt_trailer_save_name" placeholder="Например: Полуприцеп 13.6м">
+              <button type="button" class="btn-small" data-lt-db-action="save">Сохранить</button>
+            </div>
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label>CSV-обмен</label>
+            <div class="db-row">
+              <button type="button" class="btn-small" data-lt-db-action="download">Скачать шаблон CSV</button>
+              <button type="button" class="btn-small" data-lt-db-action="upload">Загрузить CSV</button>
+              <input type="file" accept=".csv,text/csv" data-lt-db-file style="display:none">
+            </div>
+          </div>
+        </div>
+      </fieldset>
     </form>
   `;
 }
