@@ -10,6 +10,9 @@ import {
   refreshVehicleList, handleDbAction, applySelectedVehicle, handleCsvUpload
 } from '../storage/vehicle-db';
 import { downloadJSON } from '../storage/csv';
+import {
+  captureDefaults, saveFormStateDebounced, restoreFormState, resetFormState
+} from '../storage/form-state';
 
 export function mountChassisTab(): void {
   const panel = document.getElementById('tab-chassis');
@@ -24,6 +27,7 @@ export function mountChassisTab(): void {
       <button type="button" class="btn-recalc" data-form="chassis">Пересчитать</button>
       <button type="button" class="btn-max" data-action="max-cargo">Максимальный груз</button>
       <button type="button" class="btn-export" data-action="export">Скачать JSON</button>
+      <button type="button" class="btn-reset" data-action="reset">Сбросить</button>
       <span class="stale-hint" id="stale-hint-form-chassis">Данные изменились — нажмите «Пересчитать»</span>
     </div>
     <div id="results-form-chassis" class="results"></div>
@@ -31,6 +35,8 @@ export function mountChassisTab(): void {
 
   const formContainer = document.getElementById('chassis-form-container')!;
   renderChassisForm(formContainer);
+  captureDefaults('chassis', 'form-chassis');
+  restoreFormState('chassis', 'form-chassis');
 
   const resultsEl = document.getElementById('results-form-chassis')!;
 
@@ -54,6 +60,7 @@ export function mountChassisTab(): void {
   const onAxleChange = (): void => {
     refreshSvg();
     markStale('form-chassis');
+    saveFormStateDebounced('chassis', 'form-chassis');
   };
 
   renderAxleList('chassis', onAxleChange);
@@ -68,6 +75,7 @@ export function mountChassisTab(): void {
       refreshSvg();
     }
     markStale('form-chassis');
+    saveFormStateDebounced('chassis', 'form-chassis');
   });
 
   formContainer.addEventListener('change', e => {
@@ -75,6 +83,7 @@ export function mountChassisTab(): void {
     if (t.matches('[data-axle-field]')) return;
     if ((t as HTMLInputElement).name === 'calc_mode') {
       recalc();
+      saveFormStateDebounced('chassis', 'form-chassis');
       return;
     }
     if ((t as HTMLSelectElement).name === 'vehicle_list') {
@@ -82,10 +91,12 @@ export function mountChassisTab(): void {
         renderAxleList('chassis', onAxleChange);
         refreshSvg();
         recalc();
+        saveFormStateDebounced('chassis', 'form-chassis');
       });
       return;
     }
     markStale('form-chassis');
+    saveFormStateDebounced('chassis', 'form-chassis');
   });
 
   formContainer.addEventListener('click', e => {
@@ -95,6 +106,7 @@ export function mountChassisTab(): void {
       renderAxleList('chassis', onAxleChange);
       refreshSvg();
       markStale('form-chassis');
+      saveFormStateDebounced('chassis', 'form-chassis');
     }
     const dbBtn = t.closest<HTMLElement>('[data-db-action]');
     if (dbBtn) {
@@ -124,17 +136,26 @@ export function mountChassisTab(): void {
       return;
     }
     const actionBtn = target.closest<HTMLElement>('[data-action]');
-    if (actionBtn?.dataset.action === 'max-cargo') {
+    if (!actionBtn) return;
+    if (actionBtn.dataset.action === 'max-cargo') {
       const input = readChassisInput();
       const maxP = computeMaxCargoChassis(input);
       const field = document.querySelector<HTMLInputElement>('#form-chassis [name="cargo_mass"]');
       if (field) field.value = String(maxP);
+      saveFormStateDebounced('chassis', 'form-chassis');
       recalc();
     }
-    if (actionBtn?.dataset.action === 'export') {
+    if (actionBtn.dataset.action === 'export') {
       const input = readChassisInput();
       const result = calcChassis(input);
       downloadJSON('chassis-result.json', { input, result, at: new Date().toISOString() });
+    }
+    if (actionBtn.dataset.action === 'reset') {
+      if (!confirm('Сбросить все значения к дефолтным?')) return;
+      resetFormState('chassis', 'form-chassis');
+      renderAxleList('chassis', onAxleChange);
+      refreshSvg();
+      recalc();
     }
   });
 
