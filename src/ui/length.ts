@@ -1,3 +1,4 @@
+import { initSvgZoom } from './svg-zoom';
 import { calcLength } from '../core/calc-length';
 import { renderLengthForm, readLengthInput, updateLengthDerived } from './forms/length';
 import { renderLengthResults } from './results/length';
@@ -19,7 +20,15 @@ export function mountLengthTab(): void {
   panel.innerHTML = `
     <h2>Длина автопоезда (седельный тягач + полуприцеп)</h2>
     <p class="hint">Полная длина = расстояние от переднего бампера тягача до заднего края полуприцепа.</p>
-    <div class="schema-wrap" id="length-svg-wrap">${createLengthSvg()}</div>
+    <div class="schema-wrap" id="length-svg-wrap">
+  <div class="schema-toolbar">
+    <button type="button" class="zoom-btn" data-zoom="out" aria-label="Уменьшить схему">−</button>
+    <span class="zoom-value">100%</span>
+    <button type="button" class="zoom-btn" data-zoom="in" aria-label="Увеличить схему">+</button>
+    <button type="button" class="zoom-btn" data-zoom="reset" aria-label="Сбросить масштаб" title="Сброс">⟲</button>
+  </div>
+  <div class="schema-scroll">${createLengthSvg()}</div>
+</div>
     <div id="length-form-container"></div>
     <div class="actions">
       <button type="button" class="btn-recalc" data-form="length">Пересчитать</button>
@@ -49,7 +58,10 @@ export function mountLengthTab(): void {
   };
 
   refreshTrailerList();
-  refreshSvg();
+refreshSvg();
+
+const svgWrap = document.getElementById('length-svg-wrap');
+if (svgWrap) initSvgZoom(svgWrap, { tabKey: 'length' });
 
   formContainer.addEventListener('input', () => {
     refreshSvg();
