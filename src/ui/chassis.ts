@@ -15,15 +15,15 @@ export function mountChassisTab(): void {
     <div id="chassis-form-container"></div>
     <div class="actions">
       <button type="button" class="btn-recalc" data-form="chassis">Пересчитать</button>
-      <span class="stale-hint" id="stale-hint-chassis">Данные изменились — нажмите «Пересчитать»</span>
+      <span class="stale-hint" id="stale-hint-form-chassis">Данные изменились — нажмите «Пересчитать»</span>
     </div>
-    <div id="results-chassis" class="results"></div>
+    <div id="results-form-chassis" class="results"></div>
   `;
 
   const formContainer = document.getElementById('chassis-form-container')!;
   renderChassisForm(formContainer);
 
-  const resultsEl = document.getElementById('results-chassis')!;
+  const resultsEl = document.getElementById('results-form-chassis')!;
 
   const recalc = (): void => {
     const input = readChassisInput();
