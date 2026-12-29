@@ -21,7 +21,15 @@ export function mountTrainTab(): void {
   panel.innerHTML = `
     <h2>Тягач + полуприцеп</h2>
     <p class="hint">Оси добавляются и удаляются кнопками. Группы сближенных осей определяются по расстоянию ≤ 2,5 м.</p>
-    <div class="schema-wrap" id="train-svg-wrap">${createTrainSvg()}</div>
+    <div class="schema-wrap" id="train-svg-wrap">
+  <div class="schema-toolbar">
+    <button type="button" class="zoom-btn" data-zoom="out" aria-label="Уменьшить схему">−</button>
+    <span class="zoom-value">100%</span>
+    <button type="button" class="zoom-btn" data-zoom="in" aria-label="Увеличить схему">+</button>
+    <button type="button" class="zoom-btn" data-zoom="reset" aria-label="Сбросить масштаб" title="Сброс">⟲</button>
+  </div>
+  <div class="schema-scroll">${createTrainSvg()}</div>
+</div>
     <div id="train-form-container"></div>
     <div class="actions">
       <button type="button" class="btn-recalc" data-form="train">Пересчитать</button>
